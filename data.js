@@ -1,6 +1,8 @@
 window.IRIS_DEFAULT={
 brand:"ÍRIS",tag:"Fotografia de Casamentos",logo:"",
-whatsapp:"258840000000",email:"ola@iris.co.mz",taxa:1500,adminPass:"admin123",
+whatsapp:"258840000000",email:"ola@iris.co.mz",phone:"+258 84 000 0000",address:"Avenida Exemplo, nº 00",city:"Moçambique",hours:"Seg–Sáb · 08:00–18:00",taxa:1500,adminPass:"admin123",
+categorias:["Casamentos","Noiva","Noivo","Detalhes","Noivados"],heroVideo:"",cta1:"Ver pacotes →",cta1Link:"#pacotes",cta2:"Pedir orçamento",cta2Link:"#marcar",waBtn:"ou falar já no WhatsApp",
+titCasamentos:"Histórias\n*reais.*",titDetalhes:"As alianças, o ramo, as mãos. O que fica quando a festa acaba.",titPacotes:"Preços\n*claros.*",titMarcar:"Guardem\n*a vossa data.*",footNote:"Fotografia editorial de casamentos · Moçambique",
 heroPhotos:["assets/foto-02.jpg","assets/foto-18.jpg","assets/foto-11.jpg","assets/foto-01.jpg"],
 manifesto:"Não enceno o vosso dia. *Espero* por ele — o olhar antes do sim, a mão que treme, a gargalhada que ninguém planeou. E entrego-vos uma revista que é só vossa.",
 stats:[["180+","casamentos"],["9","anos de câmara"],["14 dias","entrega da galeria"]],
@@ -20,9 +22,9 @@ gallery:[
 ["assets/foto-15.jpg","A família inteira","Casamentos"],["assets/foto-09.jpg","Quase a beijar","Noivados"]
 ].map((g,i)=>({id:"g"+i,img:g[0],cap:g[1],cat:g[2]})),
 packages:[
-{id:"p1",name:"Essencial",price:18500,img:"assets/foto-08.jpg",desc:"A cerimónia e os retratos, sem complicar.",items:["Até 5 horas de cobertura","250 fotografias editadas","Galeria online privada","Entrega em 14 dias"]},
-{id:"p2",name:"Completo",price:28500,img:"assets/foto-02.jpg",desc:"Do arranjo à festa — a história inteira.",items:["Até 10 horas de cobertura","500 fotografias editadas","Sessão de noivados incluída","Álbum digital de autor","Entrega em 14 dias"]},
-{id:"p3",name:"Premium",price:42000,img:"assets/foto-18.jpg",desc:"Dois fotógrafos e álbum impresso de luxo.",items:["Dia inteiro, sem limite de horas","800 fotografias editadas","Dois fotógrafos","Álbum impresso 30×30","Sessão de noivados + pós-casamento"]}
+{id:"p1",name:"Essencial",price:18500,img:"assets/foto-08.jpg",cat:"",desc:"A cerimónia e os retratos, sem complicar.",items:["Até 5 horas de cobertura","250 fotografias editadas","Galeria online privada","Entrega em 14 dias"]},
+{id:"p2",name:"Completo",price:28500,img:"assets/foto-02.jpg",cat:"",desc:"Do arranjo à festa — a história inteira.",items:["Até 10 horas de cobertura","500 fotografias editadas","Sessão de noivados incluída","Álbum digital de autor","Entrega em 14 dias"]},
+{id:"p3",name:"Premium",price:42000,img:"assets/foto-18.jpg",cat:"",desc:"Dois fotógrafos e álbum impresso de luxo.",items:["Dia inteiro, sem limite de horas","800 fotografias editadas","Dois fotógrafos","Álbum impresso 30×30","Sessão de noivados + pós-casamento"]}
 ],
 testimonials:[
 {text:"Parece uma revista. Chorámos a ver a galeria — ele apanhou coisas que nem nós vimos no dia.",who:"Lúcia & Mário"},
@@ -35,8 +37,8 @@ faqs:[
 {q:"Podemos pagar em prestações?",a:"Sim: 40% para guardar a data e o restante até à semana do casamento."}]
 };
 window.IRIS_KEY="iris_editorial_v1";
-window.irisLoad=function(){try{const s=localStorage.getItem(window.IRIS_KEY);if(s)return Object.assign(JSON.parse(JSON.stringify(window.IRIS_DEFAULT)),JSON.parse(s));}catch(e){}return JSON.parse(JSON.stringify(window.IRIS_DEFAULT));};
-window.irisSave=function(d){try{localStorage.setItem(window.IRIS_KEY,JSON.stringify(d));return true;}catch(e){alert("Imagem demasiado grande para guardar neste aparelho. Usa uma imagem mais leve.");return false;}};
+window.irisLoad=function(){let d;try{const s=localStorage.getItem(window.IRIS_KEY);d=s?Object.assign(JSON.parse(JSON.stringify(window.IRIS_DEFAULT)),JSON.parse(s)):JSON.parse(JSON.stringify(window.IRIS_DEFAULT));}catch(e){d=JSON.parse(JSON.stringify(window.IRIS_DEFAULT));}const F=window.IRIS_FOTOS||{};(function walk(o){if(Array.isArray(o))o.forEach((v,i)=>{if(typeof v==="string"&&v.startsWith("assets/")&&F[v.slice(7)])o[i]=F[v.slice(7)];else walk(v);});else if(o&&typeof o==="object")Object.keys(o).forEach(k=>{const v=o[k];if(typeof v==="string"&&v.startsWith("assets/")&&F[v.slice(7)])o[k]=F[v.slice(7)];else walk(v);});})(d);return d;};
+window.irisSave=function(d){try{const rev={};Object.keys(window.IRIS_FOTOS||{}).forEach(k=>rev[window.IRIS_FOTOS[k]]="assets/"+k);const c=JSON.parse(JSON.stringify(d));(function walk(o){if(Array.isArray(o))o.forEach((v,i)=>{if(typeof v==="string"&&rev[v])o[i]=rev[v];else walk(v);});else if(o&&typeof o==="object")Object.keys(o).forEach(k=>{const v=o[k];if(typeof v==="string"&&rev[v])o[k]=rev[v];else walk(v);});})(c);localStorage.setItem(window.IRIS_KEY,JSON.stringify(c));return true;}catch(e){alert("Imagem demasiado grande para guardar neste aparelho. Usa uma imagem mais leve.");return false;}};
 window.irisList=function(k){try{return JSON.parse(localStorage.getItem("iris_"+k)||"[]");}catch(e){return[];}};
 window.irisSetList=function(k,v){localStorage.setItem("iris_"+k,JSON.stringify(v));};
 window.fmtMT=function(n){return Number(n||0).toLocaleString("pt-PT").replace(/,/g," ")+" MT";};

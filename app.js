@@ -3,19 +3,22 @@ const D=irisLoad();
 const waNum=()=>String(D.whatsapp||"").replace(/\D/g,"");
 const waLink=t=>"https://wa.me/"+waNum()+"?text="+encodeURIComponent(t);
 document.title=D.brand+" — "+D.tag;
+const rich=s=>esc(s).replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/\n/g,"<br>");
+$("#cta1").textContent=D.cta1;$("#cta1").href=D.cta1Link||"#pacotes";$("#cta2").textContent=D.cta2;$("#cta2").href=D.cta2Link||"#marcar";$("#waLink").textContent=D.waBtn;
+$("#titCasamentos").innerHTML=rich(D.titCasamentos);$("#titDetalhes").textContent=D.titDetalhes;$("#titPacotes").innerHTML=rich(D.titPacotes);$("#titMarcar").innerHTML=rich(D.titMarcar);$("#footNote").textContent=D.footNote;
 $("#brandName").textContent=D.brand;$("#masthead").textContent=D.brand;$("#footMast").textContent=D.brand;$("#signature").textContent="— "+D.brand;
 if(D.logo)$("#logoBox").innerHTML='<img src="'+esc(D.logo)+'" alt="">';
 $("#manifesto").innerHTML=esc(D.manifesto).replace(/\*([^*]+)\*/g,"<em>$1</em>");
 $("#stats").innerHTML=D.stats.map(s=>"<div><b>"+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>").join("");
 $("#aboutTitle").textContent=D.aboutTitle;$("#aboutText").textContent=D.aboutText;$("#aboutImg").src=D.aboutPhoto;
 $("#packsNote").textContent="Taxa de deslocação: "+fmtMT(D.taxa)+", somada no orçamento. 40% guardam a data.";
-$("#footContact").innerHTML=esc(D.tag)+"<br>"+esc(D.email)+" · WhatsApp "+esc(String(D.whatsapp).replace(/^258/,""))+"<br>Moçambique — viajamos para o vosso dia";
+$("#footContact").innerHTML=esc(D.tag)+"<br>"+esc(D.address)+" · "+esc(D.city)+"<br>"+esc(D.hours)+"<br>"+esc(D.email)+" · "+esc(D.phone)+" · WhatsApp "+esc(String(D.whatsapp).replace(/^258/,""));
 $("#imContact").innerHTML=esc(D.email)+"<br>WhatsApp "+esc(String(D.whatsapp).replace(/^258/,""));
 $("#imPhoto").src=(D.gallery[1]||D.gallery[0]||{}).img||D.aboutPhoto;
 $("#photoStrip").innerHTML=Array(2).fill(D.gallery.slice(0,8).map(g=>'<img src="'+esc(g.img)+'" alt="">').join("")).join("");
 /* capa rotativa */
 let ci=0;const photos=D.heroPhotos.filter(Boolean);
-$("#coverImgs").innerHTML=photos.map((p,i)=>'<img src="'+esc(p)+'" alt="Casal no dia do casamento" class="'+(i===0?"on":"")+'">').join("");
+$("#coverImgs").innerHTML=(D.heroVideo?'<video src="'+esc(D.heroVideo)+'" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>':"")+photos.map((p,i)=>'<img src="'+esc(p)+'" alt="Casal no dia do casamento" class="'+(i===0?"on":"")+'">').join("");
 function coverGo(n){ci=(n+photos.length)%photos.length;
  $$("#coverImgs img").forEach((im,i)=>im.classList.toggle("on",i===ci));}
 let coverTimer=setInterval(()=>coverGo(ci+1),4200);
@@ -30,7 +33,7 @@ $("#menuBtn").onclick=()=>{menu.classList.add("open");menu.setAttribute("aria-hi
 const closeMenu=()=>{menu.classList.remove("open");menu.setAttribute("aria-hidden","true");document.body.style.overflow="";};
 $("#menuClose").onclick=closeMenu;$$(".im-item").forEach(a=>a.onclick=closeMenu);
 /* galeria spreads */
-const cats=["Todos",...new Set(D.gallery.map(g=>g.cat))];
+const cats=["Todos",...new Set([...(D.categorias||[]),...D.gallery.map(g=>g.cat)])];
 let curCat="Todos",curList=D.gallery;
 $("#filters").innerHTML=cats.map(c=>'<button data-c="'+esc(c)+'" class="'+(c==="Todos"?"on":"")+'">'+esc(c)+"</button>").join("");
 const widths=["w-full","w-inset","w-left","w-wide","w-inset","w-full","w-left","w-inset"];
@@ -57,7 +60,7 @@ $("#lbClose").onclick=()=>{$("#lightbox").classList.remove("open");document.body
 $("#lbPrev").onclick=()=>{lbI=(lbI-1+lbList.length)%lbList.length;showLB();};
 $("#lbNext").onclick=()=>{lbI=(lbI+1)%lbList.length;showLB();};
 /* pacotes */
-$("#packList").innerHTML=D.packages.map((p,i)=>'<article class="pack'+(i===1?" open":"")+'" data-id="'+p.id+'"><div class="pack-head"><span class="pack-no">'+String(i+1).padStart(2,"0")+'</span><h3>'+esc(p.name)+'</h3><span class="pack-price">'+fmtMT(p.price).replace(" MT","")+' <small>MT</small></span></div><p class="pack-desc">'+esc(p.desc)+'</p><div class="pack-body"><div>'+(p.img?'<img loading="lazy" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':"")+"<ul>"+p.items.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul><a class="choose" href="#marcar" data-pack="'+p.id+'">Escolher '+esc(p.name)+" →</a></div></div></article>").join("");
+$("#packList").innerHTML=D.packages.map((p,i)=>'<article class="pack'+(i===1?" open":"")+'" data-id="'+p.id+'"><div class="pack-head"><span class="pack-no">'+String(i+1).padStart(2,"0")+'</span><h3>'+esc(p.name)+'</h3><span class="pack-price">'+fmtMT(p.price).replace(" MT","")+' <small>MT</small></span></div><p class="pack-desc">'+esc(p.desc)+(p.cat?' · '+esc(p.cat):'')+'</p><div class="pack-body"><div>'+(p.img?'<img loading="lazy" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':"")+"<ul>"+p.items.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul><a class="choose" href="#marcar" data-pack="'+p.id+'">Escolher '+esc(p.name)+" →</a></div></div></article>").join("");
 $$(".pack").forEach(el=>el.addEventListener("click",e=>{if(e.target.closest(".choose"))return;const was=el.classList.contains("open");$$(".pack").forEach(x=>x.classList.remove("open"));if(!was)el.classList.add("open");}));
 $("#packSelect").innerHTML=D.packages.map(p=>'<option value="'+p.id+'">'+esc(p.name)+" — "+fmtMT(p.price)+"</option>").join("");
 $$(".choose").forEach(a=>a.onclick=()=>{$("#packSelect").value=a.dataset.pack;updateTotal();});

@@ -19,8 +19,8 @@ function render(){
   '<div class="a-card"><h3>Marca & contactos</h3><div class="a-grid">'
   +fld("Nome da marca","f_brand",D.brand)+fld("Frase da marca","f_tag",D.tag)
   +fld("WhatsApp (com 258)","f_wa",D.whatsapp)+fld("Email","f_email",D.email)
-  +fld("Taxa de deslocação (MT)","f_taxa",D.taxa,"number")
-  +'<label>Logo (ficheiro)<input type="file" id="f_logo" accept="image/*"></label>'
+  +fld("Taxa de deslocação (MT)","f_taxa",D.taxa,"number")+fld("Telefone","f_phone",D.phone)+fld("Morada","f_address",D.address)+fld("Cidade","f_city",D.city)+fld("Horário","f_hours",D.hours)+fld("Botão 1 do hero","f_cta1",D.cta1)+fld("Link do botão 1","f_cta1Link",D.cta1Link)+fld("Botão 2 do hero","f_cta2",D.cta2)+fld("Link do botão 2","f_cta2Link",D.cta2Link)+fld("Texto do botão WhatsApp","f_waBtn",D.waBtn)
+  +'<label>Logo (ficheiro)<input type="file" id="f_logo" accept="image/*"></label><label>Vídeo do hero (ficheiro, leve)<input type="file" id="f_hvideo" accept="video/*"></label>'
   +(D.logo?'<img class="a-thumb" src="'+esc(D.logo)+'" alt="Logo">':"")
   +'</div></div>'
   +'<div class="a-card"><h3>Capa (hero)</h3><div class="a-grid">'
@@ -28,22 +28,30 @@ function render(){
   +'</div><div class="a-row"><button class="a-btn ghost" id="heroAdd">+ Foto da capa</button>'
   +(D.heroPhotos.length>1?'<button class="a-btn ghost" id="heroDel">− Última foto</button>':"")
   +'<button class="a-btn wine" id="saveBtn">Guardar</button></div><p class="a-ok" id="ok"></p></div>';
+  $("#f_hvideo").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{D.heroVideo=r.result;save("Vídeo do hero guardado.");};r.readAsDataURL(f);};
   $("#f_logo").onchange=e=>fileToData(e.target,v=>{D.logo=v;save("Logo guardado.");render();});
   $$("[data-hero]").forEach(inp=>inp.onchange=()=>fileToData(inp,v=>{D.heroPhotos[+inp.dataset.hero]=v;save("Foto da capa guardada.");render();}));
   $("#heroAdd").onclick=()=>{D.heroPhotos.push(D.heroPhotos[0]||D.aboutPhoto);save("Foto adicionada — troca o ficheiro dela.");render();};
   const hd=$("#heroDel");if(hd)hd.onclick=()=>{D.heroPhotos.pop();save("Foto da capa removida.");render();};
-  $("#saveBtn").onclick=()=>{D.brand=$("#f_brand").value;D.tag=$("#f_tag").value;D.whatsapp=$("#f_wa").value;D.email=$("#f_email").value;D.taxa=+$("#f_taxa").value||0;$("#aBrand").textContent=D.brand;save();};
+  $("#saveBtn").onclick=()=>{D.brand=$("#f_brand").value;D.tag=$("#f_tag").value;D.whatsapp=$("#f_wa").value;D.email=$("#f_email").value;D.taxa=+$("#f_taxa").value||0;D.phone=$("#f_phone").value;D.address=$("#f_address").value;D.city=$("#f_city").value;D.hours=$("#f_hours").value;D.cta1=$("#f_cta1").value;D.cta1Link=$("#f_cta1Link").value;D.cta2=$("#f_cta2").value;D.cta2Link=$("#f_cta2Link").value;D.waBtn=$("#f_waBtn").value;$("#aBrand").textContent=D.brand;save();};
  }
- if(tab==="Galeria"){m.innerHTML='<div class="a-card"><h3>Adicionar fotografia</h3><div class="a-grid">'
+ if(tab==="Galeria"){if(!D.categorias||!D.categorias.length)D.categorias=[...new Set(D.gallery.map(g=>g.cat))];
+  m.innerHTML='<div class="a-card"><h3>Categorias</h3>'
+  +D.categorias.map((c,i)=>'<div class="a-row"><input data-catname="'+i+'" value="'+esc(c)+'" style="flex:1;font:inherit;padding:10px;border:1px solid var(--line);min-width:0"><button class="a-btn ghost" data-catdel="'+i+'">Apagar</button></div>').join("")
+  +'<div class="a-row"><input id="cat_new" placeholder="Nova categoria" style="flex:1;font:inherit;padding:10px;border:1px solid var(--line);min-width:0"><button class="a-btn wine" id="cat_add">+ Categoria</button></div><p class="a-ok" id="okCat"></p></div>'
+  +'<div class="a-card"><h3>Adicionar fotografia</h3><div class="a-grid">'
   +'<label>Ficheiro<input type="file" id="g_file" accept="image/*"></label>'
-  +fld("Legenda","g_cap","")+ '<label>Categoria<select id="g_cat"><option>Casamentos</option><option>Noiva</option><option>Noivo</option><option>Detalhes</option><option>Noivados</option></select></label>'
+  +fld("Legenda","g_cap","")+ '<label>Categoria<select id="g_cat">'+D.categorias.map(c=>'<option>'+esc(c)+'</option>').join("")+'</select></label>'
   +'</div><div class="a-row"><button class="a-btn wine" id="g_add">Adicionar</button></div><p class="a-ok" id="ok"></p></div>'
   +'<div class="a-card"><h3>Galeria ('+D.gallery.length+')</h3>'
   +D.gallery.map((g,i)=>'<div class="a-item"><img src="'+esc(g.img)+'" alt=""><div>'
    +'<input data-cap="'+i+'" value="'+esc(g.cap)+'" style="width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:8px;margin-bottom:6px">'
    +'<select data-gcat="'+i+'" style="font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:8px">'
-   +["Casamentos","Noiva","Noivo","Detalhes","Noivados"].map(c=>'<option'+(c===g.cat?" selected":"")+'>'+c+"</option>").join("")+"</select>"
+   +D.categorias.map(c=>'<option'+(c===g.cat?" selected":"")+'>'+c+"</option>").join("")+"</select>"
    +'<br><label style="font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--wine)">Trocar ficheiro <input type="file" accept="image/*" data-swap="'+i+'" style="display:block;margin-top:4px"></label></div><button data-del="'+i+'">Apagar</button></div>').join("")+"</div>";
+  $$("[data-catname]").forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.catname,old=D.categorias[i],nv=inp.value.trim();if(!nv||nv===old)return;D.categorias[i]=nv;D.gallery.forEach(g=>{if(g.cat===old)g.cat=nv;});D.packages.forEach(p=>{if(p.cat===old)p.cat=nv;});save("Categoria renomeada em tudo.");render();});
+  $$("[data-catdel]").forEach(b=>b.onclick=()=>{const i=+b.dataset.catdel,old=D.categorias[i];if(D.categorias.length<2){alert("Tem de ficar pelo menos uma categoria.");return;}if(!confirm("Apagar a categoria "+old+"? Fotos e pacotes passam para a primeira categoria."))return;D.categorias.splice(i,1);D.gallery.forEach(g=>{if(g.cat===old)g.cat=D.categorias[0];});D.packages.forEach(p=>{if(p.cat===old)p.cat=D.categorias[0];});save("Categoria apagada.");render();});
+  $("#cat_add").onclick=()=>{const v=$("#cat_new").value.trim();if(!v)return;if(D.categorias.includes(v)){$("#okCat").textContent="Essa categoria já existe.";return;}D.categorias.push(v);save("Categoria criada — atribui-a a uma foto ou pacote.");render();};
   let pending="";$("#g_file").onchange=e=>fileToData(e.target,v=>pending=v);
   $("#g_add").onclick=()=>{if(!pending){$("#ok").textContent="Escolhe primeiro o ficheiro da foto.";return;}
    D.gallery.unshift({id:"g"+Date.now(),img:pending,cap:$("#g_cap").value||"Sem legenda",cat:$("#g_cat").value});save("Foto adicionada à galeria.");render();};
@@ -55,19 +63,19 @@ function render(){
  if(tab==="Pacotes"){m.innerHTML=D.packages.map((p,i)=>'<div class="a-card"><h3>'+esc(p.name)+" · "+fmtMT(p.price)+'</h3>'
   +(p.img?'<img class="a-thumb" src="'+esc(p.img)+'" alt="">':"")
   +'<div class="a-grid" style="margin-top:12px">'+fld("Nome","p_name"+i,p.name)+fld("Preço (MT)","p_price"+i,p.price,"number")
-  +fld("Frase","p_desc"+i,p.desc)+area("Inclui (uma linha por item)","p_items"+i,p.items.join("\n"))
+  +fld("Frase","p_desc"+i,p.desc)+'<label>Categoria<select id="p_cat'+i+'"><option value="">(sem categoria)</option>'+(D.categorias||[]).map(c=>'<option'+(c===p.cat?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select></label>'+area("Inclui (uma linha por item)","p_items"+i,p.items.join("\n"))
   +'<label>Foto do pacote (ficheiro)<input type="file" accept="image/*" data-pimg="'+i+'"></label></div>'
   +'<div class="a-row"><button class="a-btn" data-psave="'+i+'">Guardar pacote</button><button class="a-btn ghost" data-pdel="'+i+'">Apagar</button></div></div>').join("")
   +'<div class="a-card"><h3>Novo pacote</h3><div class="a-row"><button class="a-btn wine" id="p_new">+ Adicionar pacote</button></div><p class="a-ok" id="ok"></p></div>';
   $$("[data-pimg]").forEach(inp=>inp.onchange=()=>fileToData(inp,v=>{D.packages[+inp.dataset.pimg].img=v;save("Foto do pacote guardada.");render();}));
   $$("[data-psave]").forEach(b=>b.onclick=()=>{const i=+b.dataset.psave,p=D.packages[i];
-   p.name=$("#p_name"+i).value;p.price=+$("#p_price"+i).value||0;p.desc=$("#p_desc"+i).value;
+   p.name=$("#p_name"+i).value;p.price=+$("#p_price"+i).value||0;p.desc=$("#p_desc"+i).value;p.cat=$("#p_cat"+i).value;
    p.items=$("#p_items"+i).value.split("\n").map(s=>s.trim()).filter(Boolean);save("Pacote guardado.");render();});
   $$("[data-pdel]").forEach(b=>b.onclick=()=>{if(!confirm("Apagar este pacote?"))return;D.packages.splice(+b.dataset.pdel,1);save("Pacote apagado.");render();});
   $("#p_new").onclick=()=>{D.packages.push({id:"p"+Date.now(),name:"Novo pacote",price:20000,img:"",desc:"",items:["Item um"]});save();render();};
  }
  if(tab==="Textos"){m.innerHTML='<div class="a-card"><h3>Editorial & sobre</h3><div class="a-grid">'
-  +area("Manifesto (*palavra* = itálico)","t_man",D.manifesto)
+  +area("Manifesto (*palavra* = itálico)","t_man",D.manifesto)+area("Título — Casamentos (Enter = nova linha, *palavra* = itálico)","t_titCas",D.titCasamentos)+area("Texto — Detalhes","t_titDet",D.titDetalhes)+area("Título — Pacotes","t_titPac",D.titPacotes)+area("Título — Marcação","t_titMar",D.titMarcar)+fld("Nota do rodapé","t_foot",D.footNote)
   +fld("Título do sobre","t_atitle",D.aboutTitle)+area("Texto do sobre","t_atext",D.aboutText)
   +'<label>Foto do fotógrafo (ficheiro)<input type="file" id="t_aphoto" accept="image/*"></label><img class="a-thumb" src="'+esc(D.aboutPhoto)+'" alt="">'
   +D.stats.map((s,i)=>fld("Número "+(i+1),"t_sv"+i,s[0])+fld("Legenda "+(i+1),"t_sl"+i,s[1])).join("")
@@ -88,7 +96,7 @@ function render(){
   $("#f_add").onclick=()=>{grabTextos();D.faqs.push({q:"",a:""});save();render();};
   const fd=$("#f_del");if(fd)fd.onclick=()=>{grabTextos();D.faqs.pop();save();render();};
   $("#t_aphoto").onchange=e=>fileToData(e.target,v=>{D.aboutPhoto=v;save("Foto guardada.");render();});
-  $("#t_save").onclick=()=>{D.manifesto=$("#t_man").value;D.aboutTitle=$("#t_atitle").value;D.aboutText=$("#t_atext").value;
+  $("#t_save").onclick=()=>{D.manifesto=$("#t_man").value;D.titCasamentos=$("#t_titCas").value;D.titDetalhes=$("#t_titDet").value;D.titPacotes=$("#t_titPac").value;D.titMarcar=$("#t_titMar").value;D.footNote=$("#t_foot").value;D.aboutTitle=$("#t_atitle").value;D.aboutText=$("#t_atext").value;
    D.stats=D.stats.map((s,i)=>[$("#t_sv"+i).value,$("#t_sl"+i).value]);
    D.testimonials=D.testimonials.map((t,i)=>({text:$("#t_q"+i).value,who:$("#t_qw"+i).value}));
    D.faqs=D.faqs.map((f,i)=>({q:$("#t_fq"+i).value,a:$("#t_fa"+i).value}));save("Textos guardados.");};
