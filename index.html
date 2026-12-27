@@ -1,0 +1,126 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ÍRIS — Fotografia de Casamentos</title>
+<meta name="description" content="Fotografia de casamentos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+
+<header id="topbar">
+ <a class="tb-brand" href="#inicio"><span id="logoBox"></span><b id="brandName">ÍRIS</b></a>
+ <nav class="tb-cats"><a href="#casamentos">Casamentos</a><a href="#detalhes">Detalhes</a><a href="#pacotes">Pacotes</a><a href="#marcar">Contacto</a></nav>
+ <button id="menuBtn" aria-label="Abrir índice"><span>Índice</span><i></i><i></i></button>
+</header>
+
+<!-- MENU: índice da revista -->
+<nav id="indexMenu" aria-hidden="true">
+ <div class="im-head"><span>Índice</span><button id="menuClose" aria-label="Fechar">Fechar ✕</button></div>
+ <ol id="imList"></ol>
+ <div class="im-foot"><img id="imPhoto" alt=""><p id="imContact"></p></div>
+</nav>
+
+<main>
+<!-- CAPA -->
+<section id="inicio" class="cover">
+ <div id="coverImgs"></div><div class="cover-shade"></div>
+ <h1 class="masthead" id="masthead">ÍRIS</h1>
+ <p class="cl-ctas"><a href="#pacotes">Ver pacotes →</a><a href="#marcar">Pedir orçamento</a></p>
+</section>
+
+<div class="photo-strip" aria-hidden="true"><div id="photoStrip"></div></div>
+
+<!-- MANIFESTO -->
+<section class="manifesto reveal">
+ <p class="folio"><span>Editorial</span><span>p. 02</span></p>
+ <p class="manifesto-text" id="manifesto"></p>
+ <div class="stats" id="stats"></div>
+</section>
+
+<!-- CASAMENTOS: spreads editoriais -->
+<section id="casamentos" class="spread-sec">
+ <p class="folio"><span>Casamentos</span><span>p. 03</span></p>
+ <h2 class="sec-title">Histórias<br><em>reais.</em></h2>
+ <div class="filters" id="filters"></div>
+ <div id="spreads"></div>
+</section>
+
+<!-- DETALHES: faixa preta horizontal -->
+<section id="detalhes" class="details-sec">
+ <h2 class="details-word" aria-hidden="true">DETALHES</h2>
+ <p class="folio light"><span>Detalhes</span><span>p. 04</span></p>
+ <p class="details-intro">As alianças, o ramo, as mãos. O que fica quando a festa acaba.</p>
+ <div class="details-strip" id="detailsStrip"></div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre" class="about">
+ <p class="folio"><span>O fotógrafo</span><span>p. 05</span></p>
+ <figure class="about-fig reveal"><img id="aboutImg" alt="O fotógrafo"><figcaption>Retrato do autor</figcaption></figure>
+ <h2 class="sec-title" id="aboutTitle"></h2>
+ <p class="about-text" id="aboutText"></p>
+ <p class="signature" id="signature"></p>
+</section>
+
+<!-- PACOTES: lista de preços com réguas -->
+<section id="pacotes" class="packs">
+ <p class="folio"><span>Pacotes</span><span>p. 06</span></p>
+ <h2 class="sec-title">Preços<br><em>claros.</em></h2>
+ <p class="packs-note" id="packsNote"></p>
+ <div id="packList"></div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section class="quotes">
+ <p class="folio"><span>Quem já casou</span><span>p. 07</span></p>
+ <blockquote id="quoteBox"></blockquote>
+ <div class="quote-nav"><button id="qPrev" aria-label="Anterior">←</button><span id="qNo"></span><button id="qNext" aria-label="Seguinte">→</button></div>
+</section>
+
+<!-- MARCAR -->
+<section id="marcar" class="booking">
+ <p class="folio light"><span>Marcação</span><span>p. 08</span></p>
+ <h2 class="sec-title light">Guardem<br><em>a vossa data.</em></h2>
+ <form id="bookForm">
+  <label>Os vossos nomes<input name="names" required placeholder="Ex.: Lúcia & Mário"></label>
+  <div class="two">
+   <label>Data do casamento<input type="date" name="date" required></label>
+   <label>Pacote<select name="pack" id="packSelect"></select></label>
+  </div>
+  <label>Local / zona<input name="place" placeholder="Ex.: Costa do Sol, salão à beira-mar"></label>
+  <label>WhatsApp<input name="phone" type="tel" inputmode="tel" required placeholder="84 000 0000"></label>
+  <label>Mensagem<textarea name="msg" rows="3" placeholder="Contem-me do vosso dia…"></textarea></label>
+  <p class="book-total" id="bookTotal"></p>
+  <p class="book-warn" id="bookWarn"></p>
+  <button class="btn-paper" type="submit">Pedir orçamento →</button>
+  <a class="wa-link" id="waLink" target="_blank" rel="noopener">ou falar já no WhatsApp</a>
+  <p class="book-ok" id="bookOk"></p>
+ </form>
+</section>
+
+<!-- CHAT + FAQ -->
+<section class="talk" id="conversa">
+ <p class="folio"><span>Conversa & dúvidas</span><span>p. 09</span></p>
+ <div class="chat-box">
+  <div id="chatMsgs"></div>
+  <form id="chatForm"><input id="chatInput" placeholder="Perguntem preços, datas…" autocomplete="off"><button aria-label="Enviar">→</button></form>
+ </div>
+ <div id="faqList"></div>
+</section>
+</main>
+
+<footer>
+ <p class="foot-mast" id="footMast">ÍRIS</p>
+ <p id="footContact"></p>
+ <p class="foot-links"><a href="#casamentos">Casamentos</a><a href="#pacotes">Pacotes</a><a href="#marcar">Marcar</a><a href="admin.html">Admin</a></p>
+ <p class="foot-small">Fotografia editorial de casamentos · Moçambique</p>
+</footer>
+
+<!-- LIGHTBOX: passe-partout de galeria -->
+<div id="lightbox" aria-hidden="true">
+ <button id="lbClose" aria-label="Fechar">✕</button>
+ <figure><img id="lbImg" alt=""><figcaption><span id="lbCap"></span><span id="lbNo"></span></figcaption></figure>
+ <div class="lb-nav"><button id="lbPrev">← Anterior</button><button id="lbNext">Seguinte →</button></div>
+</div>
+
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
