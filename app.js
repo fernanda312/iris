@@ -1,5 +1,10 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const D=irisLoad();
+/* perf: foto da capa vem em hero.js; o resto (fotos.js) carrega após o primeiro paint e troca os placeholders */
+const PH="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const pend=v=>typeof v==="string"&&v.startsWith("assets/");
+const srcA=v=>pend(v)?'src="'+PH+'" data-asset="'+esc(v)+'"':'src="'+esc(v)+'"';
+const setImg=(el,v)=>{if(pend(v)){el.dataset.asset=v;el.src=PH;}else{delete el.dataset.asset;el.src=v;}};
 const waNum=()=>String(D.whatsapp||"").replace(/\D/g,"");
 const waLink=t=>"https://wa.me/"+waNum()+"?text="+encodeURIComponent(t);
 document.title=D.brand+" — "+D.tag;
@@ -10,16 +15,16 @@ $("#brandName").textContent=D.brand;$("#masthead").textContent=D.brand;$("#footM
 if(D.logo)$("#logoBox").innerHTML='<img src="'+esc(D.logo)+'" alt="">';
 $("#manifesto").innerHTML=esc(D.manifesto).replace(/\*([^*]+)\*/g,"<em>$1</em>");
 $("#stats").innerHTML=D.stats.map(s=>"<div><b>"+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>").join("");
-$("#aboutTitle").textContent=D.aboutTitle;$("#aboutText").textContent=D.aboutText;$("#aboutImg").src=D.aboutPhoto;
+$("#aboutTitle").textContent=D.aboutTitle;$("#aboutText").textContent=D.aboutText;setImg($("#aboutImg"),D.aboutPhoto);
 $("#packsNote").textContent="Taxa de deslocação: "+fmtMT(D.taxa)+", somada no orçamento. 40% guardam a data.";
 $("#footContact").innerHTML=esc(D.tag)+"<br>"+esc(D.address)+" · "+esc(D.city)+"<br>"+esc(D.hours)+"<br>"+esc(D.email)+" · "+esc(D.phone)+" · WhatsApp "+esc(String(D.whatsapp).replace(/^258/,""));
 $("#imContact").innerHTML=esc(D.email)+"<br>WhatsApp "+esc(String(D.whatsapp).replace(/^258/,""));
-$("#imPhoto").src=(D.gallery[1]||D.gallery[0]||{}).img||D.aboutPhoto;
-$("#photoStrip").innerHTML=Array(2).fill(D.gallery.slice(0,8).map(g=>'<img src="'+esc(g.img)+'" alt="">').join("")).join("");
+setImg($("#imPhoto"),(D.gallery[1]||D.gallery[0]||{}).img||D.aboutPhoto);
+$("#photoStrip").innerHTML=Array(2).fill(D.gallery.slice(0,8).map(g=>'<img '+srcA(g.img)+' alt="">').join("")).join("");
 /* capa rotativa */
 let ci=0;const photos=D.heroPhotos.filter(Boolean);
-$("#coverImgs").innerHTML=(D.heroVideo?'<video src="'+esc(D.heroVideo)+'" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>':"")+photos.map((p,i)=>'<img src="'+esc(p)+'" alt="Casal no dia do casamento" class="'+(i===0?"on":"")+'">').join("");
-function coverGo(n){ci=(n+photos.length)%photos.length;
+$("#coverImgs").innerHTML=(D.heroVideo?'<video src="'+esc(D.heroVideo)+'" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>':"")+photos.map((p,i)=>'<img '+srcA(p)+' alt="Casal no dia do casamento" class="'+(i===0?"on":"")+'">').join("");
+function coverGo(n){const imgs=$$("#coverImgs img");if(imgs.some(im=>im.dataset.asset)&&imgs[(n+photos.length)%photos.length]&&imgs[(n+photos.length)%photos.length].dataset.asset)return;ci=(n+photos.length)%photos.length;
  $$("#coverImgs img").forEach((im,i)=>im.classList.toggle("on",i===ci));}
 let coverTimer=setInterval(()=>coverGo(ci+1),4200);
 let tx=0;const cover=$(".cover");
@@ -39,7 +44,7 @@ $("#filters").innerHTML=cats.map(c=>'<button data-c="'+esc(c)+'" class="'+(c==="
 const widths=["w-full","w-inset","w-left","w-wide","w-inset","w-full","w-left","w-inset"];
 function renderSpreads(){
  curList=curCat==="Todos"?D.gallery:D.gallery.filter(g=>g.cat===curCat);
- $("#spreads").innerHTML=curList.map((g,i)=>'<figure class="spread '+widths[i%widths.length]+'" data-i="'+i+'"><div class="ph"><img loading="lazy" src="'+esc(g.img)+'" alt="'+esc(g.cap)+'"></div><figcaption><b>'+esc(g.cap)+'</b><span>'+esc(g.cat)+" · "+String(i+1).padStart(2,"0")+"</span></figcaption></figure>").join("");
+ $("#spreads").innerHTML=curList.map((g,i)=>'<figure class="spread '+widths[i%widths.length]+'" data-i="'+i+'"><div class="ph"><img loading="lazy" '+srcA(g.img)+' alt="'+esc(g.cap)+'"></div><figcaption><b>'+esc(g.cap)+'</b><span>'+esc(g.cat)+" · "+String(i+1).padStart(2,"0")+"</span></figcaption></figure>").join("");
  $$(".spread").forEach(el=>{io.observe(el);el.onclick=()=>openLB(curList,+el.dataset.i);
   const im=el.querySelector("img"),fit=()=>{if(!im.naturalWidth)return;const r=im.naturalWidth/im.naturalHeight;
    if(r>1.15){el.classList.remove("w-full","w-inset","w-left");el.classList.add("w-wide");}
@@ -49,18 +54,18 @@ function renderSpreads(){
 $$("#filters button").forEach(b=>b.onclick=()=>{curCat=b.dataset.c;$$("#filters button").forEach(x=>x.classList.toggle("on",x===b));renderSpreads();});
 /* detalhes strip */
 const det=D.gallery.filter(g=>g.cat==="Detalhes").concat(D.gallery.filter(g=>g.cat==="Noiva")).slice(0,7);
-$("#detailsStrip").innerHTML=det.map((g,i)=>'<figure data-i="'+i+'"><img loading="lazy" src="'+esc(g.img)+'" alt="'+esc(g.cap)+'"><figcaption>'+esc(g.cap)+"</figcaption></figure>").join("");
+$("#detailsStrip").innerHTML=det.map((g,i)=>'<figure data-i="'+i+'"><img loading="lazy" '+srcA(g.img)+' alt="'+esc(g.cap)+'"><figcaption>'+esc(g.cap)+"</figcaption></figure>").join("");
 $$("#detailsStrip figure").forEach(el=>el.onclick=()=>openLB(det,+el.dataset.i));
 /* lightbox */
-if(D.gallery[0])$("#lbImg").src=D.gallery[0].img;
+if(D.gallery[0])setImg($("#lbImg"),D.gallery[0].img);
 let lbList=[],lbI=0;
 function openLB(list,i){lbList=list;lbI=i;showLB();$("#lightbox").classList.add("open");document.body.style.overflow="hidden";}
-function showLB(){const g=lbList[lbI];$("#lbImg").src=g.img;$("#lbCap").textContent=g.cap;$("#lbNo").textContent=(lbI+1)+" / "+lbList.length+" · "+g.cat;}
+function showLB(){const g=lbList[lbI];setImg($("#lbImg"),g.img);$("#lbCap").textContent=g.cap;$("#lbNo").textContent=(lbI+1)+" / "+lbList.length+" · "+g.cat;}
 $("#lbClose").onclick=()=>{$("#lightbox").classList.remove("open");document.body.style.overflow="";};
 $("#lbPrev").onclick=()=>{lbI=(lbI-1+lbList.length)%lbList.length;showLB();};
 $("#lbNext").onclick=()=>{lbI=(lbI+1)%lbList.length;showLB();};
 /* pacotes */
-$("#packList").innerHTML=D.packages.map((p,i)=>'<article class="pack'+(i===1?" open":"")+'" data-id="'+p.id+'"><div class="pack-head"><span class="pack-no">'+String(i+1).padStart(2,"0")+'</span><h3>'+esc(p.name)+'</h3><span class="pack-price">'+fmtMT(p.price).replace(" MT","")+' <small>MT</small></span></div><p class="pack-desc">'+esc(p.desc)+(p.cat?' · '+esc(p.cat):'')+'</p><div class="pack-body"><div>'+(p.img?'<img loading="lazy" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':"")+"<ul>"+p.items.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul><a class="choose" href="#marcar" data-pack="'+p.id+'">Escolher '+esc(p.name)+" →</a></div></div></article>").join("");
+$("#packList").innerHTML=D.packages.map((p,i)=>'<article class="pack'+(i===1?" open":"")+'" data-id="'+p.id+'"><div class="pack-head"><span class="pack-no">'+String(i+1).padStart(2,"0")+'</span><h3>'+esc(p.name)+'</h3><span class="pack-price">'+fmtMT(p.price).replace(" MT","")+' <small>MT</small></span></div><p class="pack-desc">'+esc(p.desc)+(p.cat?' · '+esc(p.cat):'')+'</p><div class="pack-body"><div>'+(p.img?'<img loading="lazy" '+srcA(p.img)+' alt="'+esc(p.name)+'">':"")+"<ul>"+p.items.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul><a class="choose" href="#marcar" data-pack="'+p.id+'">Escolher '+esc(p.name)+" →</a></div></div></article>").join("");
 $$(".pack").forEach(el=>el.addEventListener("click",e=>{if(e.target.closest(".choose"))return;const was=el.classList.contains("open");$$(".pack").forEach(x=>x.classList.remove("open"));if(!was)el.classList.add("open");}));
 $("#packSelect").innerHTML=D.packages.map(p=>'<option value="'+p.id+'">'+esc(p.name)+" — "+fmtMT(p.price)+"</option>").join("");
 $$(".choose").forEach(a=>a.onclick=()=>{$("#packSelect").value=a.dataset.pack;updateTotal();});
@@ -112,3 +117,13 @@ addEventListener("scroll",()=>$("#topbar").classList.toggle("scrolled",scrollY>i
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in");}),{threshold:.12});
 $$(".reveal").forEach(el=>io.observe(el));
 renderSpreads();
+
+/* perf: resto das fotos após o primeiro paint; resolve D e troca placeholders pela mesma foto exacta */
+(function(){if(!$$("img[data-asset]").length&&!pend(D.aboutPhoto))return;
+ const go=()=>{const s=document.createElement("script");s.src="fotos.js";
+  s.onload=()=>{const F=window.IRIS_FOTOS||{};
+   (function walk(o){if(Array.isArray(o))o.forEach((v,i)=>{if(pend(v)&&F[v.slice(7)])o[i]=F[v.slice(7)];else walk(v);});
+    else if(o&&typeof o==="object")Object.keys(o).forEach(k=>{const v=o[k];if(pend(v)&&F[v.slice(7)])o[k]=F[v.slice(7)];else walk(v);});})(D);
+   $$("img[data-asset]").forEach(im=>{const f=F[im.dataset.asset.slice(7)];if(f){im.src=f;delete im.dataset.asset;}});};
+  document.body.appendChild(s);};
+ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(go,30)));})();
